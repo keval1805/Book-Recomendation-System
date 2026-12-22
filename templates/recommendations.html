@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Recommendations - BookAI{% endblock %}
+
+{% block content %}
+<div class="bg-gray-50 min-h-screen py-xl px-md">
+    <div class="max-w-container-max mx-auto">
+        <h1 class="font-headline-md text-headline-md text-primary mb-lg">Recommended for You</h1>
+
+        {% if recommended_books %}
+        <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-md">
+            {% for book in recommended_books %}
+            <a href="/book/{{ book.id if book.id is defined else book['id'] }}" class="group">
+                <div class="bg-white rounded-lg shadow-sm hover:shadow-lg transition-shadow overflow-hidden">
+                    <div class="aspect-[2/3] overflow-hidden bg-gray-200">
+                        {% set book_obj = book if book.image_url is defined else book %}
+                        {% if book_obj.image_url %}
+                            <img class="w-full h-full object-cover group-hover:scale-105 transition-transform" 
+                                 src="{{ book_obj.image_url }}" alt="{{ book_obj.title }}"/>
+                        {% else %}
+                            <div class="w-full h-full flex items-center justify-center bg-gray-300">
+                                <span class="material-symbols-outlined text-white text-4xl">book</span>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="p-sm">
+                        <h3 class="font-headline-xs text-headline-xs text-primary line-clamp-2 mb-1">
+                            {{ book_obj.title }}
+                        </h3>
+                        <p class="font-body-sm text-body-sm text-on-surface-variant">{{ book_obj.author }}</p>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-xl bg-white rounded-lg">
+            <p class="font-body-lg text-body-lg text-on-surface-variant">No recommendations available yet.</p>
+            <a href="/discover" class="inline-block mt-md bg-primary text-white px-lg py-2 rounded-lg hover:bg-primary/90 transition-colors">
+                Start Exploring
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title if book else 'Book Not Found' }} - BookAI{% endblock %}
+
+{% block content %}
+<style>
+    .bd-wrap { max-width: 1100px; margin: 0 auto; padding: 2.5rem 1.25rem; }
+    .bd-back { display: inline-block; margin-bottom: 1.5rem; color: #162839; font-weight: 700; text-decoration: none; }
+    .bd-back:hover { text-decoration: underline; }
+    .bd-card { display: grid; grid-template-columns: 280px 1fr; gap: 2.5rem; background: #fff;
+               border-radius: 16px; padding: 2rem; box-shadow: 0 4px 12px rgba(44,62,80,.08); }
+    .bd-cover { width: 100%; border-radius: 4px; box-shadow: 0 8px 24px rgba(44,62,80,.2); background: #dfe3e4;
+                aspect-ratio: 2 / 3; object-fit: cover; }
+    .bd-title { font-family: 'Montserrat', sans-serif; font-size: 2rem; font-weight: 700; color: #162839; margin: 0 0 .5rem; }
+    .bd-author { font-size: 1.15rem; color: #43474c; margin-bottom: 1.25rem; }
+    .bd-stars { color: #f39c12; font-size: 1.4rem; letter-spacing: 2px; }
+    .bd-rating-text { color: #43474c; margin-left: .5rem; font-size: .95rem; }
+    .bd-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem;
+               background: #f0f4f5; border-radius: 12px; padding: 1.25rem; margin: 1.5rem 0; }
+    .bd-meta-label { font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: #74777d; }
+    .bd-meta-value { font-weight: 600; color: #181c1d; margin-top: .25rem; word-break: break-word; }
+    .bd-btn { display: inline-block; padding: 12px 28px; border-radius: 8px; background: #162839; color: #fff;
+              font-weight: 700; border: none; cursor: pointer; text-decoration: none; }
+    .bd-btn:hover { background: #2c3e50; }
+    .bd-empty { text-align: center; padding: 4rem 1rem; background: #fff; border-radius: 16px; }
+    @media (max-width: 720px) { .bd-card { grid-template-columns: 1fr; } .bd-cover { max-width: 260px; margin: 0 auto; } }
+</style>
+
+<div class="bd-wrap">
+    <a href="/" class="bd-back">&larr; Back to Home</a>
+
+    {% if book %}
+    <div class="bd-card">
+        <div>
+            {% if book.get('image_m') %}
+                <img class="bd-cover" src="{{ book.get('image_m') }}" alt="{{ book.title }}">
+            {% else %}
+                <div class="bd-cover"></div>
+            {% endif %}
+        </div>
+
+        <div>
+            <h1 class="bd-title">{{ book.title }}</h1>
+            <p class="bd-author">by {{ book.author }}</p>
+
+            <div>
+                {% set filled = (avg_rating or 0)|round|int %}
+                <span class="bd-stars">{% for i in range(5) %}{{ '★' if i < filled else '☆' }}{% endfor %}</span>
+                <span class="bd-rating-text">
+                    {% if rating_count %}{{ avg_rating }}/5 ({{ rating_count }} ratings){% else %}No ratings yet{% endif %}
+                </span>
+            </div>
+
+            <div class="bd-meta">
+                <div><div class="bd-meta-label">Publisher</div><div class="bd-meta-value">{{ book.get('publisher') or 'Unknown' }}</div></div>
+                <div><div class="bd-meta-label">Published</div><div class="bd-meta-value">{{ book.get('year') if book.get('year') else 'Unknown' }}</div></div>
+                <div><div class="bd-meta-label">ISBN</div><div class="bd-meta-value">{{ isbn }}</div></div>
+            </div>
+
+            {% if current_user.is_authenticated %}
+                <a class="bd-btn" href="{{ url_for('books.book_detail', isbn=isbn) }}">Rate This Book</a>
+            {% else %}
+                <a class="bd-btn" href="{{ url_for('auth.login') }}">Log in to rate</a>
+            {% endif %}
+        </div>
+    </div>
+    {% else %}
+    <div class="bd-empty">
+        <h2>Book not found</h2>
+        <p>We couldn't find a book with ISBN {{ isbn }}.</p>
+        <a class="bd-btn" href="/">Go Home</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

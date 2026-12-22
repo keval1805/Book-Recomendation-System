@@ -1,0 +1,33 @@
+# Virtual environments & local Python state
+venv/
+.venv/
+pyvenv.cfg
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Vercel local state
+.vercel/
+
+# Secrets & local SQLite database (NEVER commit)
+.env
+.env.*
+!.env.example
+firebase-key.json
+database/*.db
+database/*.sqlite*
+
+# Large raw / redundant datasets (runtime uses data/books_clean.csv.gz + data/ratings_clean.csv)
+data/Books.csv
+data/Ratings.csv
+data/books_cbf.csv
+data/books_clean.csv
+data/books_hybrid.csv
+data/ratings_encoded.csv
+data/*.png
+
+# Backups & OS junk
+*.old
+.DS_Store
+Thumbs.db

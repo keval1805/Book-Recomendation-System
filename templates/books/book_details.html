@@ -1,0 +1,701 @@
+{% extends "base.html" %}
+{% block title %}Book Details{% endblock %}
+
+{% block content %}
+<style>
+    .book-detail-container {
+        background: linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 100%);
+        min-height: 100vh;
+        padding: 3rem 0;
+        color: white;
+    }
+
+    .book-layout {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 3rem;
+        margin-bottom: 3rem;
+        background: linear-gradient(135deg, #1a2845, #0f1a30);
+        padding: 2.5rem;
+        border-radius: 16px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+    }
+
+    .book-cover {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-radius: 16px;
+        aspect-ratio: 3/4;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 5rem;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        overflow: hidden;
+        position: relative;
+    }
+
+    .book-cover img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .book-cover::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.3), transparent);
+        pointer-events: none;
+    }
+
+    .book-info {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .book-title {
+        font-size: 2.8rem;
+        font-weight: 900;
+        margin-bottom: 0.75rem;
+        line-height: 1.1;
+        background: linear-gradient(135deg, #ffffff, #f0f0f0);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .book-author {
+        font-size: 1.3rem;
+        color: #f59e0b;
+        margin-bottom: 1.5rem;
+        font-weight: 600;
+    }
+
+    .book-stats {
+        display: flex;
+        gap: 2rem;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .stat {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .stat-label {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 0.9rem;
+    }
+
+    .stat-value {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #f59e0b;
+    }
+
+    .book-meta {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .meta-item {
+        background: rgba(255, 255, 255, 0.05);
+        padding: 1rem;
+        border-radius: 8px;
+        border: 1px solid rgba(245, 158, 11, 0.2);
+    }
+
+    .meta-label {
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        margin-bottom: 0.5rem;
+        letter-spacing: 0.5px;
+    }
+
+    .meta-value {
+        font-weight: 600;
+        font-size: 0.95rem;
+        color: white;
+    }
+
+    .book-actions {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        padding: 12px 28px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: none;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 1rem;
+    }
+
+    .btn-rate {
+        background: linear-gradient(135deg, #f59e0b, #f97316);
+        color: white;
+        box-shadow: 0 10px 30px rgba(245, 158, 11, 0.3);
+    }
+
+    .btn-rate:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 40px rgba(245, 158, 11, 0.4);
+    }
+
+    .btn-secondary {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        border: 2px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.2);
+        transform: translateY(-3px);
+        border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    /* White Content Sections */
+    .detail-section {
+        background: white;
+        border-radius: 16px;
+        padding: 2.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        color: #1f2937;
+    }
+
+    .detail-section h3 {
+        color: #1f2937;
+        margin-bottom: 1.5rem;
+        font-size: 1.6rem;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .detail-section h3 i {
+        color: #2563eb;
+        font-size: 1.4rem;
+    }
+
+    .description {
+        color: #6b7280;
+        line-height: 1.8;
+        margin-bottom: 1rem;
+        font-size: 1rem;
+    }
+
+    .no-data {
+        text-align: center;
+        padding: 3rem 2rem;
+        color: #9ca3af;
+    }
+
+    .no-data i {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        color: #d1d5db;
+    }
+
+    /* Similar Books Grid */
+    .similar-books-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .similar-card {
+        background: linear-gradient(135deg, #f9fafb, #f3f4f6);
+        border-radius: 12px;
+        overflow: hidden;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        color: inherit;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        border: 1px solid #e5e7eb;
+    }
+
+    .similar-card:hover {
+        transform: translateY(-12px);
+        box-shadow: 0 20px 50px rgba(37, 99, 235, 0.25);
+        border-color: #2563eb;
+    }
+
+    .similar-cover {
+        width: 100%;
+        aspect-ratio: 3/4;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .similar-cover img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .similar-info {
+        padding: 1.25rem;
+    }
+
+    .similar-title {
+        font-weight: 700;
+        font-size: 0.95rem;
+        color: #1f2937;
+        margin-bottom: 0.5rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .similar-author {
+        font-size: 0.8rem;
+        color: #9ca3af;
+    }
+
+    /* Rating Modal */
+    .rating-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        backdrop-filter: blur(5px);
+        z-index: 2000;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .rating-modal.show {
+        display: flex;
+    }
+
+    .rating-form {
+        background: white;
+        border-radius: 20px;
+        padding: 2.5rem;
+        max-width: 450px;
+        width: 95%;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
+        animation: slideUp 0.3s ease;
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(40px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .rating-form h3 {
+        color: #1f2937;
+        margin-bottom: 0.5rem;
+        font-size: 1.5rem;
+        font-weight: 800;
+    }
+
+    .rating-form p {
+        color: #9ca3af;
+        margin-bottom: 2rem;
+    }
+
+    .star-rating {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        font-size: 2.5rem;
+        justify-content: center;
+    }
+
+    .star {
+        cursor: pointer;
+        color: #e5e7eb;
+        transition: all 0.2s ease;
+    }
+
+    .star:hover,
+    .star.active {
+        color: #f59e0b;
+        transform: scale(1.3);
+        text-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        display: block;
+        color: #374151;
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+    }
+
+    .form-group textarea {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1.5px solid #e5e7eb;
+        border-radius: 8px;
+        font-family: inherit;
+        resize: vertical;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-group textarea:focus {
+        outline: none;
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 1rem;
+    }
+
+    .btn-submit {
+        flex: 1;
+        padding: 12px;
+        background: linear-gradient(135deg, #2563eb, #1e40af);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 1rem;
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(37, 99, 235, 0.4);
+    }
+
+    .btn-cancel {
+        flex: 1;
+        padding: 12px;
+        background: #e5e7eb;
+        color: #1f2937;
+        border: none;
+        border-radius: 8px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-cancel:hover {
+        background: #d1d5db;
+    }
+
+    .success-message {
+        background: #dcfce7;
+        color: #15803d;
+        padding: 1.5rem;
+        border-radius: 12px;
+        border-left: 4px solid #15803d;
+        margin-bottom: 1.5rem;
+        display: none;
+    }
+
+    .success-message.show {
+        display: block;
+    }
+
+    @media (max-width: 1024px) {
+        .book-layout {
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        .book-title {
+            font-size: 2rem;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .similar-books-grid {
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+        }
+
+        .book-meta {
+            grid-template-columns: 1fr;
+        }
+
+        .rating-form {
+            padding: 2rem;
+        }
+    }
+</style>
+
+<div class="book-detail-container">
+    <div class="container">
+        
+        <!-- Back Button -->
+        <a href="{{ url_for('books.books_dashboard') }}" 
+           style="color: #f59e0b; text-decoration: none; margin-bottom: 2rem; display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600;">
+            <i class="bi bi-arrow-left"></i> Back to Books
+        </a>
+
+        {% if book %}
+            <!-- Book Details Header -->
+            <div class="book-layout">
+                <!-- Left: Book Cover -->
+                <div class="book-cover">
+                    <i class="bi bi-book"></i>
+                </div>
+
+                <!-- Right: Book Info -->
+                <div class="book-info">
+                    <h1 class="book-title">{{ book.title }}</h1>
+                    <p class="book-author">{{ book.author }}</p>
+
+                    <!-- Stats -->
+                    <div class="book-stats">
+                        <div class="stat">
+                            <span class="stat-label">Rating</span>
+                            <span class="stat-value">★ 4.5</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Reviews</span>
+                            <span class="stat-value">1.2K</span>
+                        </div>
+                    </div>
+
+                    <!-- Meta Info -->
+                    <div class="book-meta">
+                        <div class="meta-item">
+                            <div class="meta-label">ISBN</div>
+                            <div class="meta-value">{{ book.isbn }}</div>
+                        </div>
+                        <div class="meta-item">
+                            <div class="meta-label">Published</div>
+                            <div class="meta-value">{{ book.year or 'N/A' }}</div>
+                        </div>
+                        <div class="meta-item">
+                            <div class="meta-label">Publisher</div>
+                            <div class="meta-value">{{ book.publisher or 'N/A' }}</div>
+                        </div>
+                        <div class="meta-item">
+                            <div class="meta-label">Language</div>
+                            <div class="meta-value">English</div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="book-actions">
+                        <button class="btn btn-rate" onclick="openRatingModal()">
+                            <i class="bi bi-star-fill"></i> Rate This Book
+                        </button>
+                        <button class="btn btn-secondary" onclick="addToFavorites()">
+                            <i class="bi bi-heart"></i> Add Favorite
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- About Section -->
+            <div class="detail-section">
+                <h3>
+                    <i class="bi bi-file-text"></i> About This Book
+                </h3>
+                <p class="description">
+                    This is a captivating masterpiece that weaves together compelling storytelling, 
+                    deeply developed characters, and thought-provoking themes. Whether you seek an 
+                    exhilarating adventure, emotional depth, or intellectual stimulation, this book 
+                    delivers on every level.
+                </p>
+                <p class="description">
+                    Perfect for readers who appreciate immersive narratives and transformative stories. 
+                    Join thousands of delighted readers who have found this book to be an unforgettable 
+                    journey that stays with them long after the final page.
+                </p>
+            </div>
+
+            <!-- Similar Books Section -->
+            <div class="detail-section">
+                <h3>
+                    <i class="bi bi-book-half"></i> More Like This
+                </h3>
+
+                {% if similar_books %}
+                    <div class="similar-books-grid">
+                        {% for similar_book in similar_books %}
+                        <a href="{{ url_for('books.book_detail', isbn=similar_book.isbn) }}" 
+                           class="similar-card">
+                            <div class="similar-cover">
+                                <i class="bi bi-book"></i>
+                            </div>
+                            <div class="similar-info">
+                                <div class="similar-title" title="{{ similar_book.title }}">
+                                    {{ similar_book.title[:35] }}
+                                </div>
+                                <div class="similar-author">
+                                    {{ similar_book.author[:25] }}
+                                </div>
+                            </div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="no-data">
+                        <i class="bi bi-inbox"></i>
+                        <p>No similar books found</p>
+                    </div>
+                {% endif %}
+            </div>
+
+        {% else %}
+            <div class="detail-section">
+                <div class="no-data">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <p>Book not found</p>
+                    <a href="{{ url_for('books.books_dashboard') }}" class="btn btn-rate" style="display: inline-block; margin-top: 1rem;">
+                        Back to Books
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+
+    </div>
+</div>
+
+<!-- Rating Modal -->
+<div class="rating-modal" id="ratingModal">
+    <div class="rating-form">
+        <div class="success-message" id="successMessage">
+            <i class="bi bi-check-circle"></i> Rating submitted successfully!
+        </div>
+
+        <h3>Rate This Book</h3>
+        <p>What do you think of this book?</p>
+
+        <div class="star-rating" id="starRating">
+            <span class="star" onclick="setRating(1)">★</span>
+            <span class="star" onclick="setRating(2)">★</span>
+            <span class="star" onclick="setRating(3)">★</span>
+            <span class="star" onclick="setRating(4)">★</span>
+            <span class="star" onclick="setRating(5)">★</span>
+        </div>
+
+        <div class="form-group">
+            <label>Review (Optional)</label>
+            <textarea id="reviewText" placeholder="Share your thoughts..." rows="4"></textarea>
+        </div>
+
+        <div class="form-actions">
+            <button class="btn-submit" onclick="submitRating()">Submit Rating</button>
+            <button class="btn-cancel" onclick="closeRatingModal()">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let selectedRating = 0;
+
+function setRating(rating) {
+    selectedRating = rating;
+    const stars = document.querySelectorAll('.star');
+    stars.forEach((star, index) => {
+        if (index < rating) {
+            star.classList.add('active');
+        } else {
+            star.classList.remove('active');
+        }
+    });
+}
+
+function openRatingModal() {
+    document.getElementById('ratingModal').classList.add('show');
+}
+
+function closeRatingModal() {
+    document.getElementById('ratingModal').classList.remove('show');
+    selectedRating = 0;
+    document.getElementById('reviewText').value = '';
+    document.querySelectorAll('.star').forEach(s => s.classList.remove('active'));
+}
+
+async function submitRating() {
+    if (selectedRating === 0) {
+        alert('Please select a rating!');
+        return;
+    }
+
+    const isbn = '{{ isbn }}';
+    const reviewText = document.getElementById('reviewText').value || '';
+
+    console.log('Submitting rating:', { isbn, rating: selectedRating, review: reviewText });
+
+    try {
+        const response = await fetch('/books/api/rate', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                isbn: isbn,
+                rating: selectedRating,
+                review: reviewText
+            })
+        });
+
+        console.log('Response status:', response.status);
+        const data = await response.json();
+        console.log('Response data:', data);
+
+        if (data.success) {
+            const successMsg = document.getElementById('successMessage');
+            successMsg.classList.add('show');
+
+            setTimeout(() => {
+                closeRatingModal();
+                successMsg.classList.remove('show');
+                window.location.reload();
+            }, 2000);
+        } else {
+            alert('❌ Error: ' + (data.message || 'Failed to submit rating'));
+        }
+    } catch (err) {
+        console.error('Network error:', err);
+        alert('❌ Network error: ' + err.message);
+    }
+}
+
+function addToFavorites() {
+    alert('✅ Added to Favorites!');
+}
+
+document.getElementById('ratingModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeRatingModal();
+    }
+});
+</script>
+
+{% endblock %}

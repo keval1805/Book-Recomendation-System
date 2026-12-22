@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Error - BookAI{% endblock %}
+
+{% block content %}
+<div class="max-w-container-max mx-auto px-md py-xl">
+    <div class="text-center">
+        <h1 class="font-headline-lg text-headline-lg text-red-600 mb-md">❌ Error</h1>
+        <p class="font-body-lg text-body-lg text-on-surface-variant mb-lg">{{ error }}</p>
+        <a href="/" class="inline-block bg-primary text-white px-lg py-2 rounded-lg hover:bg-primary/90 transition-colors">
+            Go Home
+        </a>
+    </div>
+</div>
+{% endblock %}

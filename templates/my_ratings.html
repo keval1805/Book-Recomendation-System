@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}My Ratings - BookAI{% endblock %}
+
+{% block content %}
+<div class="bg-gray-50 min-h-screen py-xl px-md">
+    <div class="max-w-container-max mx-auto">
+        <h1 class="font-headline-md text-headline-md text-primary mb-lg">My Ratings</h1>
+
+        {% if books %}
+        <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-md">
+            {% for item in books %}
+            <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+                <div class="aspect-[2/3] overflow-hidden bg-gray-200">
+                    {% if item.book.image_url %}
+                        <img class="w-full h-full object-cover" src="{{ item.book.image_url }}" alt="{{ item.book.title }}"/>
+                    {% else %}
+                        <div class="w-full h-full flex items-center justify-center bg-gray-300">
+                            <span class="material-symbols-outlined text-white text-4xl">book</span>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="p-sm">
+                    <h3 class="font-headline-xs text-headline-xs text-primary line-clamp-2 mb-2">{{ item.book.title }}</h3>
+                    <div class="flex text-tertiary-container mb-2">
+                        {% for i in range(5) %}
+                            {% if i < item.rating|int %}
+                                <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+                            {% else %}
+                                <span class="material-symbols-outlined text-[16px]">star_outline</span>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    <p class="font-label-sm text-label-sm text-on-surface-variant">{{ item.date.strftime('%Y-%m-%d') }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-xl bg-white rounded-lg">
+            <p class="font-body-lg text-body-lg text-on-surface-variant">You haven't rated any books yet.</p>
+            <a href="/discover" class="inline-block mt-md bg-primary text-white px-lg py-2 rounded-lg hover:bg-primary/90 transition-colors">
+                Browse Books
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

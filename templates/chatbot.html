@@ -1,0 +1,431 @@
+{% extends "base.html" %}
+{% block title %}AI Assistant{% endblock %}
+
+{% block content %}
+<style>
+    .chatbot-container {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+    }
+
+    .chat-box {
+        width: 100%;
+        max-width: 800px;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        display: flex;
+        flex-direction: column;
+        height: 70vh;
+        overflow: hidden;
+    }
+
+    /* Chat Header */
+    .chat-header {
+        background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+        color: white;
+        padding: 1.5rem;
+        text-align: center;
+        border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .chat-header h3 {
+        margin: 0;
+        font-size: 1.3rem;
+        font-weight: 700;
+    }
+
+    .chat-header p {
+        margin: 0.5rem 0 0;
+        font-size: 0.85rem;
+        opacity: 0.9;
+    }
+
+    /* Messages Area */
+    .messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        background: #f9fafb;
+    }
+
+    .messages::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    .messages::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .messages::-webkit-scrollbar-thumb {
+        background: #d1d5db;
+        border-radius: 4px;
+    }
+
+    .messages::-webkit-scrollbar-thumb:hover {
+        background: #9ca3af;
+    }
+
+    /* Message Styling */
+    .msg-wrapper {
+        display: flex;
+        animation: slideUp 0.3s ease;
+    }
+
+    .msg-wrapper.user {
+        justify-content: flex-end;
+    }
+
+    .msg-wrapper.bot {
+        justify-content: flex-start;
+    }
+
+    .msg-bubble {
+        max-width: 75%;
+        padding: 12px 16px;
+        border-radius: 12px;
+        word-wrap: break-word;
+        line-height: 1.5;
+    }
+
+    .msg-bubble.user {
+        background: linear-gradient(135deg, #2563eb, #1e40af);
+        color: white;
+        border-radius: 18px 18px 4px 18px;
+        font-weight: 500;
+    }
+
+    .msg-bubble.bot {
+        background: white;
+        color: #1f2937;
+        border: 1.5px solid #e5e7eb;
+        border-radius: 18px 18px 18px 4px;
+    }
+
+    .msg-bubble.bot-thinking {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-style: italic;
+        color: #6b7280;
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Input Area */
+    .chat-input-area {
+        background: white;
+        padding: 1.5rem;
+        border-top: 1px solid #e5e7eb;
+        display: flex;
+        gap: 0.75rem;
+    }
+
+    .chat-input-area .form-control {
+        border: 1.5px solid #e5e7eb;
+        border-radius: 24px;
+        padding: 12px 20px;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+    }
+
+    .chat-input-area .form-control:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .chat-input-area .btn {
+        border-radius: 24px;
+        padding: 12px 24px;
+        font-weight: 600;
+        white-space: nowrap;
+        transition: all 0.3s ease;
+    }
+
+    .chat-input-area .btn:hover {
+        transform: translateY(-2px);
+    }
+
+    /* Loading Indicator */
+    .loading {
+        display: flex;
+        gap: 4px;
+    }
+
+    .loading span {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #2563eb;
+        animation: bounce 1.4s infinite;
+    }
+
+    .loading span:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+
+    .loading span:nth-child(3) {
+        animation-delay: 0.4s;
+    }
+
+    @keyframes bounce {
+        0%, 100% { opacity: 0.3; transform: translateY(0); }
+        50% { opacity: 1; transform: translateY(-8px); }
+    }
+
+    /* Recommendations Section */
+    .recommendations {
+        margin-top: 1rem;
+        display: none;
+    }
+
+    .recommendations.show {
+        display: block;
+    }
+
+    .rec-header {
+        font-weight: 600;
+        font-size: 0.85rem;
+        color: #6b7280;
+        margin-bottom: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .rec-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 0.75rem;
+    }
+
+    .rec-card {
+        background: linear-gradient(135deg, #dbeafe, #f0fdf4);
+        border: 1px solid #bfdbfe;
+        border-radius: 8px;
+        padding: 0.75rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-align: center;
+    }
+
+    .rec-card:hover {
+        border-color: #2563eb;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+    }
+
+    .rec-card .title {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #1f2937;
+        margin-bottom: 0.25rem;
+        line-height: 1.2;
+    }
+
+    .rec-card .author {
+        font-size: 0.65rem;
+        color: #6b7280;
+    }
+
+    /* Mood Indicator */
+    .mood-indicator {
+        display: inline-block;
+        background: linear-gradient(135deg, #f59e0b, #f97316);
+        color: white;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        margin-left: 0.5rem;
+    }
+
+    @media (max-width: 768px) {
+        .chat-box {
+            height: 80vh;
+            max-width: 100%;
+        }
+
+        .msg-bubble {
+            max-width: 90%;
+        }
+
+        .chat-header h3 {
+            font-size: 1.1rem;
+        }
+    }
+</style>
+
+<div class="chatbot-container">
+    <div class="chat-box">
+        <!-- Header -->
+        <div class="chat-header">
+            <h3>
+                <i class="bi bi-robot"></i> BookAI Assistant
+            </h3>
+            <p>Your personal AI book recommendation expert</p>
+        </div>
+
+        <!-- Messages -->
+        <div class="messages" id="messagesContainer">
+            <div class="msg-wrapper bot">
+                <div class="msg-bubble">
+                    👋 <strong>Hello!</strong> I'm your BookAI Assistant. Tell me:
+                    <ul style="margin: 0.75rem 0 0; padding-left: 1.25rem; font-size: 0.9rem;">
+                        <li>How you're feeling (sad, happy, excited...)</li>
+                        <li>What genre you like (thriller, fantasy, romance...)</li>
+                        <li>Any author or book you love</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input -->
+        <div class="chat-input-area">
+            <input type="text" class="form-control" id="messageInput"
+                   placeholder="Type your message...">
+            <button class="btn btn-primary" id="sendBtn">
+                <i class="bi bi-send-fill"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+const messagesContainer = document.getElementById('messagesContainer');
+const messageInput = document.getElementById('messageInput');
+const sendBtn = document.getElementById('sendBtn');
+
+// Send message
+sendBtn.addEventListener('click', sendMessage);
+messageInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+    }
+});
+
+async function sendMessage() {
+    const message = messageInput.value.trim();
+    if (!message) return;
+
+    // Add user message
+    addMessage(message, 'user');
+    messageInput.value = '';
+    messageInput.focus();
+
+    // Show loading
+    showLoading();
+
+    try {
+        const response = await fetch('/api/chatbot', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message })
+        });
+
+        const data = await response.json();
+
+        // Remove loading
+        removeLoading();
+
+        // Add bot response
+        addMessage(data.response, 'bot', data.mood, data.confidence);
+
+        // Show recommendations
+        if (data.recommendations && data.recommendations.length > 0) {
+            showRecommendations(data.recommendations);
+        }
+    } catch (err) {
+        removeLoading();
+        addMessage('❌ Sorry, something went wrong. Please try again!', 'bot');
+    }
+}
+
+function addMessage(text, role, mood, confidence) {
+    const wrapper = document.createElement('div');
+    wrapper.className = `msg-wrapper ${role}`;
+
+    let content = text;
+    if (role === 'bot' && mood) {
+        content += `<span class="mood-indicator">${mood} (${(confidence * 100).toFixed(0)}%)</span>`;
+    }
+
+    const bubble = document.createElement('div');
+    bubble.className = `msg-bubble ${role}`;
+    bubble.innerHTML = content;
+
+    wrapper.appendChild(bubble);
+    messagesContainer.appendChild(wrapper);
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+}
+
+function showLoading() {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'msg-wrapper bot';
+    wrapper.id = 'loadingMsg';
+
+    const bubble = document.createElement('div');
+    bubble.className = 'msg-bubble bot-thinking';
+    bubble.innerHTML = `
+        <span>Thinking</span>
+        <div class="loading">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    `;
+
+    wrapper.appendChild(bubble);
+    messagesContainer.appendChild(wrapper);
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+}
+
+function removeLoading() {
+    const loading = document.getElementById('loadingMsg');
+    if (loading) loading.remove();
+}
+
+function showRecommendations(recs) {
+    const lastBubble = messagesContainer.lastElementChild.querySelector('.msg-bubble');
+
+    const recSection = document.createElement('div');
+    recSection.className = 'recommendations show';
+    recSection.innerHTML = '<div class="rec-header">📚 Recommended Books</div>';
+
+    const grid = document.createElement('div');
+    grid.className = 'rec-grid';
+
+    recs.forEach(book => {
+        const card = document.createElement('a');
+        card.href = `/book/${book.isbn}`;
+        card.className = 'rec-card text-decoration-none';
+        card.innerHTML = `
+            <div class="title">${book.title.substring(0, 30)}</div>
+            <div class="author">${book.author.substring(0, 20)}</div>
+        `;
+        grid.appendChild(card);
+    });
+
+    recSection.appendChild(grid);
+    lastBubble.appendChild(recSection);
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+}
+</script>
+
+{% endblock %}

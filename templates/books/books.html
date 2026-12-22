@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Books Dashboard{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/books/books.css') }}">
+
+<div class="books-container">
+
+    <!-- ── HERO SECTION ──────────────────────────── -->
+    <section class="hero-section">
+        <div class="container-fluid px-4">
+            <div class="hero-content">
+                <h1>🎯 Discover Your Next Read</h1>
+                <p>Personalized recommendations powered by AI</p>
+                
+                <div class="search-bar">
+                    <input type="text" id="searchInput" 
+                           placeholder="Search by title, author, or genre...">
+                    <button onclick="searchBooks()">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── TRENDING BOOKS ────────────────────────── -->
+    <section class="trending-section">
+        <div class="container-fluid px-4">
+            <h2 class="section-title">
+                <i class="bi bi-fire"></i> Trending Right Now
+            </h2>
+            
+            <div class="trending-carousel" id="trendingCarousel">
+                {% for book in trending_books %}
+                <div class="trending-card" onclick="viewBook('{{ book.isbn }}')">
+                    <div class="trending-cover">
+                        <div class="trending-badge">⭐ {{ book.avg_rating|round(1) }}</div>
+                        <div class="trending-overlay">
+                            <i class="bi bi-play-circle-fill"></i>
+                        </div>
+                    </div>
+                    <div class="trending-info">
+                        <h5>{{ book.title[:35] }}</h5>
+                        <p>{{ book.author[:25] }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- ── CATEGORY SECTIONS ────────────────────── -->
+    <section class="categories-section">
+        <div class="container-fluid px-4">
+            
+            {% set categories = [
+                ('fantasy', 'Fantasy', 'bi-wand2', '#8b5cf6'),
+                ('scifi', 'Science Fiction', 'bi-rocket', '#06b6d4'),
+                ('mystery', 'Mystery & Thriller', 'bi-question-circle', '#ec4899'),
+                ('romance', 'Romance', 'bi-heart', '#ef4444'),
+                ('horror', 'Horror', 'bi-lightning-fill', '#f59e0b'),
+                ('adventure', 'Adventure', 'bi-compass', '#10b981')
+            ] %}
+
+            {% for cat_id, cat_name, cat_icon, cat_color in categories %}
+            <div class="category-section">
+                <h3 class="category-title">
+                    <i class="bi {{ cat_icon }}"></i> {{ cat_name }}
+                </h3>
+                
+                <div class="scroll-wrapper">
+                    <button class="scroll-btn scroll-left" onclick="scrollCategory('{{ cat_id }}', -1)">
+                        <i class="bi bi-chevron-left"></i>
+                    </button>
+                    
+                    <div class="books-row" id="books-{{ cat_id }}">
+                        <div class="skeleton-card"></div>
+                        <div class="skeleton-card"></div>
+                        <div class="skeleton-card"></div>
+                        <div class="skeleton-card"></div>
+                        <div class="skeleton-card"></div>
+                    </div>
+                    
+                    <button class="scroll-btn scroll-right" onclick="scrollCategory('{{ cat_id }}', 1)">
+                        <i class="bi bi-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+
+        </div>
+    </section>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/books/books.js') }}"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    loadAllCategories();
+    setupAutoScroll();
+});
+</script>
+
+{% endblock %}

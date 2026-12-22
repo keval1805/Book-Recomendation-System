@@ -1,0 +1,463 @@
+/* ════════════════════════════════════════════════════════════
+   BOOKS DASHBOARD — Netflix Style UI
+════════════════════════════════════════════════════════════ */
+
+.books-container {
+    background: linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 50%, #0f1a30 100%);
+    color: white;
+    min-height: 100vh;
+}
+
+/* ── HERO SECTION ──────────────────────────────────── */
+.hero-section {
+    background: linear-gradient(135deg, #1a2845 0%, #0f1a30 100%);
+    padding: 5rem 0;
+    margin-bottom: 3rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 20% 50%, rgba(37, 99, 235, 0.15) 0%, transparent 50%);
+    pointer-events: none;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 1;
+}
+
+.hero-section h1 {
+    font-size: 3.5rem;
+    font-weight: 900;
+    margin-bottom: 0.5rem;
+    background: linear-gradient(135deg, #ffffff, #f59e0b);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: slideDown 0.6s ease;
+}
+
+.hero-section p {
+    font-size: 1.2rem;
+    color: rgba(255, 255, 255, 0.7);
+    margin-bottom: 2rem;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.search-bar {
+    display: flex;
+    gap: 0.5rem;
+    max-width: 500px;
+    margin: 0 auto;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 8px;
+    border-radius: 50px;
+    border: 1.5px solid rgba(245, 158, 11, 0.3);
+    backdrop-filter: blur(10px);
+}
+
+.search-bar input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: white;
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+}
+
+.search-bar input::placeholder {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.search-bar input:focus {
+    outline: none;
+}
+
+.search-bar button {
+    background: linear-gradient(135deg, #f59e0b, #f97316);
+    border: none;
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: 50px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.search-bar button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(245, 158, 11, 0.4);
+}
+
+/* ── TRENDING SECTION ──────────────────────────────── */
+.trending-section {
+    margin-bottom: 4rem;
+    padding: 0 1rem;
+}
+
+.section-title {
+    font-size: 1.8rem;
+    font-weight: 800;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: white;
+}
+
+.section-title i {
+    color: #f59e0b;
+    font-size: 2rem;
+}
+
+.trending-carousel {
+    display: flex;
+    gap: 1.5rem;
+    overflow-x: auto;
+    padding: 1rem 0;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+}
+
+.trending-carousel::-webkit-scrollbar {
+    display: none;
+}
+
+.trending-card {
+    flex: 0 0 280px;
+    cursor: pointer;
+    animation: fadeIn 0.6s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.trending-cover {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    height: 380px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+    transition: all 0.3s ease;
+}
+
+.trending-cover:hover {
+    transform: scale(1.06);
+    box-shadow: 0 25px 60px rgba(245, 158, 11, 0.4);
+}
+
+.trending-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: linear-gradient(135deg, #f59e0b, #f97316);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    z-index: 10;
+    box-shadow: 0 5px 20px rgba(245, 158, 11, 0.4);
+}
+
+.trending-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    color: white;
+    font-size: 3rem;
+}
+
+.trending-cover:hover .trending-overlay {
+    opacity: 1;
+}
+
+.trending-info {
+    padding: 1rem 0;
+}
+
+.trending-info h5 {
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    font-size: 1rem;
+}
+
+.trending-info p {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.85rem;
+    margin: 0;
+}
+
+/* ── CATEGORIES SECTION ────────────────────────────── */
+.categories-section {
+    padding: 2rem 0;
+}
+
+.category-section {
+    margin-bottom: 3.5rem;
+}
+
+.category-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: white;
+}
+
+.category-title i {
+    font-size: 1.6rem;
+}
+
+.scroll-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.books-row {
+    display: flex;
+    gap: 1.5rem;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    padding: 1rem 0;
+    scrollbar-width: none;
+    flex: 1;
+}
+
+.books-row::-webkit-scrollbar {
+    display: none;
+}
+
+.scroll-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(37, 99, 235, 0.9);
+    color: white;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 30px rgba(37, 99, 235, 0.3);
+}
+
+.scroll-btn:hover {
+    background: rgba(37, 99, 235, 1);
+    transform: translateY(-50%) scale(1.12);
+    box-shadow: 0 15px 40px rgba(37, 99, 235, 0.5);
+}
+
+.scroll-left {
+    left: 0;
+}
+
+.scroll-right {
+    right: 0;
+}
+
+/* ── BOOK CARD ──────────────────────────────────── */
+.book-card {
+    flex: 0 0 160px;
+    cursor: pointer;
+    animation: slideIn 0.5s ease;
+    transition: all 0.3s ease;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.book-card-img {
+    width: 100%;
+    height: 240px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    overflow: hidden;
+    margin-bottom: 1rem;
+    transition: all 0.3s ease;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    color: rgba(255, 255, 255, 0.8);
+    position: relative;
+}
+
+.book-card-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.book-card:hover .book-card-img {
+    transform: scale(1.12) translateY(-8px);
+    box-shadow: 0 20px 50px rgba(37, 99, 235, 0.4);
+}
+
+.book-card-title {
+    font-weight: 700;
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+    color: white;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.book-card-author {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.8rem;
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ── SKELETON LOADER ────────────────────────────── */
+.skeleton-card {
+    flex: 0 0 160px;
+    height: 240px;
+    border-radius: 12px;
+    background: linear-gradient(90deg, #2d3748, #4a5568, #2d3748);
+    background-size: 200% 100%;
+    animation: loading 1.5s infinite;
+}
+
+@keyframes loading {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+/* ── RESPONSIVE ────────────────────────────────── */
+@media (max-width: 1024px) {
+    .hero-section h1 {
+        font-size: 2.5rem;
+    }
+
+    .trending-card {
+        flex: 0 0 220px;
+    }
+
+    .trending-cover {
+        height: 300px;
+    }
+
+    .book-card {
+        flex: 0 0 140px;
+    }
+
+    .book-card-img {
+        height: 210px;
+    }
+
+    .scroll-btn {
+        width: 40px;
+        height: 40px;
+        font-size: 1rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .hero-section {
+        padding: 3rem 0;
+    }
+
+    .hero-section h1 {
+        font-size: 1.8rem;
+    }
+
+    .hero-section p {
+        font-size: 0.95rem;
+    }
+
+    .trending-card {
+        flex: 0 0 180px;
+    }
+
+    .trending-cover {
+        height: 240px;
+    }
+
+    .book-card {
+        flex: 0 0 120px;
+    }
+
+    .book-card-img {
+        height: 180px;
+        margin-bottom: 0.75rem;
+    }
+
+    .scroll-btn {
+        width: 36px;
+        height: 36px;
+        font-size: 0.9rem;
+    }
+
+    .search-bar {
+        max-width: 100%;
+    }
+
+    .section-title {
+        font-size: 1.2rem;
+    }
+
+    .category-title {
+        font-size: 1.1rem;
+    }
+}

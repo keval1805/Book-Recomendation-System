@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Discover Books - BookAI{% endblock %}
+
+{% block content %}
+<div class="bg-gray-50 min-h-screen py-xl px-md">
+    <div class="max-w-container-max mx-auto">
+        <!-- Page Header -->
+        <div class="mb-lg">
+            <h1 class="font-headline-md text-headline-md text-primary mb-md">Discover Books</h1>
+            <p class="font-body-md text-body-md text-on-surface-variant">Explore our collection of 4,500+ books</p>
+        </div>
+
+        <!-- Filters & Search -->
+        <div class="bg-white p-md rounded-lg mb-lg shadow-sm">
+            <form method="GET" class="flex flex-col md:flex-row gap-md">
+                <!-- Search -->
+                <input type="text" name="search" placeholder="Search by title or author..." 
+                       value="{{ search }}" class="flex-1 px-md py-2 rounded-lg border border-outline/20 focus:outline-none focus:border-primary"/>
+                
+                <!-- Category -->
+                <select name="category" class="px-md py-2 rounded-lg border border-outline/20 focus:outline-none focus:border-primary">
+                    <option value="">All Categories</option>
+                    <option value="fiction" {% if category == 'fiction' %}selected{% endif %}>Fiction</option>
+                    <option value="mystery" {% if category == 'mystery' %}selected{% endif %}>Mystery</option>
+                    <option value="romance" {% if category == 'romance' %}selected{% endif %}>Romance</option>
+                    <option value="science fiction" {% if category == 'science fiction' %}selected{% endif %}>Science Fiction</option>
+                    <option value="fantasy" {% if category == 'fantasy' %}selected{% endif %}>Fantasy</option>
+                    <option value="non-fiction" {% if category == 'non-fiction' %}selected{% endif %}>Non-Fiction</option>
+                </select>
+
+                <!-- Sort -->
+                <select name="sort" class="px-md py-2 rounded-lg border border-outline/20 focus:outline-none focus:border-primary">
+                    <option value="rating" {% if sort == 'rating' %}selected{% endif %}>Highest Rated</option>
+                    <option value="popular" {% if sort == 'popular' %}selected{% endif %}>Most Popular</option>
+                    <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest</option>
+                    <option value="title" {% if sort == 'title' %}selected{% endif %}>Title A-Z</option>
+                </select>
+
+                <button type="submit" class="bg-primary text-white px-lg py-2 rounded-lg hover:bg-primary/90 transition-colors font-label-md">
+                    Search
+                </button>
+            </form>
+        </div>
+
+        <!-- Books Grid -->
+        {% if books and books.items %}
+        <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-md">
+            {% for book in books.items %}
+            <div class="group flex flex-col bg-white rounded-lg shadow-sm hover:shadow-lg transition-shadow overflow-hidden cursor-pointer">
+                <!-- Book Image -->
+                <div class="relative aspect-[2/3] overflow-hidden bg-gray-200">
+                    {% if book.image_url %}
+                        <img class="w-full h-full object-cover" src="{{ book.image_url }}" alt="{{ book.title }}"/>
+                    {% else %}
+                        <div class="w-full h-full flex items-center justify-center bg-gray-300">
+                            <span class="material-symbols-outlined text-white text-6xl">book</span>
+                        </div>
+                    {% endif %}
+                    <div class="absolute inset-0 bg-primary/40 backdrop-blur-sm flex flex-col items-center justify-center gap-xs p-sm opacity-0 group-hover:opacity-100 transition-opacity">
+                        <a href="/book/{{ book.id }}" class="w-full py-2 bg-white text-primary font-label-md rounded hover:bg-gray-100 transition-colors flex items-center justify-center gap-2">
+                            <span class="material-symbols-outlined text-[18px]">visibility</span> View
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Book Info -->
+                <div class="p-sm flex-grow flex flex-col">
+                    <h3 class="font-headline-xs text-headline-xs text-primary line-clamp-2 mb-1">{{ book.title }}</h3>
+                    <p class="font-body-sm text-body-sm text-on-surface-variant mb-2">{{ book.author }}</p>
+                    
+                    <!-- Rating -->
+                    <div class="mt-auto flex items-center gap-1">
+                        <div class="flex text-tertiary-container">
+                            {% for i in range(5) %}
+                                {% if i < book.average_rating|int %}
+                                    <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">star</span>
+                                {% else %}
+                                    <span class="material-symbols-outlined text-[14px]">star_outline</span>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        <span class="font-label-sm text-label-sm text-on-surface-variant">({{ book.ratings_count }})</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        <div class="mt-lg flex justify-center items-center gap-md">
+            {% if books.has_prev %}
+                <a href="{{ url_for('discover', page=books.prev_num, category=category, search=search, sort=sort) }}" 
+                   class="bg-primary text-white px-md py-2 rounded-lg hover:bg-primary/90 transition-colors">
+                    ← Previous
+                </a>
+            {% endif %}
+            
+            <span class="text-on-surface-variant">
+                Page {{ books.page }} of {{ books.pages }}
+            </span>
+            
+            {% if books.has_next %}
+                <a href="{{ url_for('discover', page=books.next_num, category=category, search=search, sort=sort) }}" 
+                   class="bg-primary text-white px-md py-2 rounded-lg hover:bg-primary/90 transition-colors">
+                    Next →
+                </a>
+            {% endif %}
+        </div>
+        {% else %}
+        <div class="text-center py-xl">
+            <p class="font-body-lg text-body-lg text-on-surface-variant">No books found. Try a different search.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
